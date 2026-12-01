@@ -1,5 +1,8 @@
 import 'package:audioplayers/audioplayers.dart';
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:video_player/video_player.dart';
 
 class Media extends StatefulWidget {
@@ -12,6 +15,17 @@ class Media extends StatefulWidget {
 class _MediaState extends State<Media> {
   late VideoPlayerController _video;
   final AudioPlayer _audio = AudioPlayer();
+  final ImagePicker _picker = ImagePicker();
+  Uint8List? _galleryImage;
+
+  // Open the gallery and show the chosen picture
+  Future<void> _pickFromGallery() async {
+    final XFile? file = await _picker.pickImage(source: ImageSource.gallery);
+    if (file == null) return; // user cancelled
+    final bytes = await file.readAsBytes();
+    if (!mounted) return;
+    setState(() => _galleryImage = bytes);
+  }
 
   // Play from the start, or continue if it was paused
   Future<void> _playAudio() async {
@@ -67,6 +81,34 @@ class _MediaState extends State<Media> {
               image: AssetImage('assets/gog_pic.jfif'),
               width: 300,
               height: 200,
+            ),
+            const SizedBox(height: 20),
+
+            // ----- Picture from gallery -----
+            _galleryImage != null
+                ? ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: Image.memory(
+                      _galleryImage!,
+                      width: 300,
+                      height: 200,
+                      fit: BoxFit.cover,
+                    ),
+                  )
+                : Container(
+                    width: 300,
+                    height: 200,
+                    decoration: BoxDecoration(
+                      border: Border.all(color: Colors.grey),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: const Center(child: Text('No picture selected')),
+                  ),
+            const SizedBox(height: 8),
+            ElevatedButton.icon(
+              icon: const Icon(Icons.photo_library),
+              label: const Text('Pick from gallery'),
+              onPressed: _pickFromGallery,
             ),
             const SizedBox(height: 20),
 

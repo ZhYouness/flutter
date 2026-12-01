@@ -59,57 +59,72 @@ class _CalculsPageState extends State<CalculsPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Calculator'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          tooltip: 'Back to Home',
-          onPressed: () => Navigator.pop(context),
+    // PopScope makes the system back button / gesture also send the result
+    return PopScope<String>(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) Navigator.pop(context, _result);
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('Calculator'),
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back),
+            tooltip: 'Back to Home',
+            // Return to Home and send the result back with the pop
+            onPressed: () => Navigator.pop(context, _result),
+          ),
         ),
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            const Icon(Icons.calculate, size: 80),
-            const SizedBox(height: 24),
-            TextField(
-              controller: _firstController,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true, signed: true),
-              decoration: const InputDecoration(
-                labelText: 'First number',
-                border: OutlineInputBorder(),
+        body: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            children: [
+              const Icon(Icons.calculate, size: 80),
+              const SizedBox(height: 24),
+              TextField(
+                controller: _firstController,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                  signed: true,
+                ),
+                decoration: const InputDecoration(
+                  labelText: 'First number',
+                  border: OutlineInputBorder(),
+                ),
               ),
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: _secondController,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true, signed: true),
-              decoration: const InputDecoration(
-                labelText: 'Second number',
-                border: OutlineInputBorder(),
+              const SizedBox(height: 16),
+              TextField(
+                controller: _secondController,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                  signed: true,
+                ),
+                decoration: const InputDecoration(
+                  labelText: 'Second number',
+                  border: OutlineInputBorder(),
+                ),
               ),
-            ),
-            const SizedBox(height: 24),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                for (final op in ['+', '-', '*', '/'])
-                  ElevatedButton(
-                    onPressed: () => _onOperator(op),
-                    child: Text(op, style: const TextStyle(fontSize: 24)),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 24),
-            Text(
-              'Result: $_result',
-              style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
-            ),
-          ],
+              const SizedBox(height: 24),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  for (final op in ['+', '-', '*', '/'])
+                    ElevatedButton(
+                      onPressed: () => _onOperator(op),
+                      child: Text(op, style: const TextStyle(fontSize: 24)),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 24),
+              Text(
+                'Result: $_result',
+                style: const TextStyle(
+                  fontSize: 28,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

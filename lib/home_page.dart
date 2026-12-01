@@ -10,6 +10,16 @@ class MyHomePage extends StatefulWidget {
 
 class _MyHomePageState extends State<MyHomePage> {
   int _counter = 0;
+  String rslt = ''; // result received from the Calculs page
+
+  // Open Calculs and wait for the value it sends back with Navigator.pop
+  Future<void> _openCalculs() async {
+    // No <String> type here: routes from the `routes:` map are
+    // MaterialPageRoute<dynamic>, so a typed pushNamed would crash.
+    final result = await Navigator.pushNamed(context, AppRoutes.calculs);
+    if (!mounted || result is! String || result.isEmpty) return;
+    setState(() => rslt = result);
+  }
 
   void _increment() => setState(() => _counter++);
   void _decrement() => setState(() => _counter--);
@@ -27,13 +37,12 @@ class _MyHomePageState extends State<MyHomePage> {
               style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 24),
-            Text(
-              '$_counter',
-              style: const TextStyle(fontSize: 48),
-            ),
+            Text('$_counter', style: const TextStyle(fontSize: 48)),
             const SizedBox(height: 24),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+            // Wrap instead of Row so the buttons go to a new line on narrow phones
+            Wrap(
+              alignment: WrapAlignment.center,
+              runSpacing: 8,
               children: [
                 ElevatedButton.icon(
                   onPressed: _decrement,
@@ -54,6 +63,11 @@ class _MyHomePageState extends State<MyHomePage> {
                 ),
               ],
             ),
+            const SizedBox(height: 24),
+            Text(
+              rslt.isEmpty ? 'No result yet' : 'Calculs result: $rslt',
+              style: const TextStyle(fontSize: 20),
+            ),
             const SizedBox(height: 40),
             const Text(
               'Pages',
@@ -66,13 +80,13 @@ class _MyHomePageState extends State<MyHomePage> {
               alignment: WrapAlignment.center,
               children: [
                 ElevatedButton.icon(
-                  onPressed: () =>
-                      Navigator.pushNamed(context, AppRoutes.calculs),
+                  onPressed: _openCalculs,
                   icon: const Icon(Icons.calculate),
                   label: const Text('Calculs'),
                 ),
                 ElevatedButton.icon(
-                  onPressed: () => Navigator.pushNamed(context, AppRoutes.media),
+                  onPressed: () =>
+                      Navigator.pushNamed(context, AppRoutes.media),
                   icon: const Icon(Icons.perm_media),
                   label: const Text('Media'),
                 ),
@@ -89,10 +103,7 @@ class _MyHomePageState extends State<MyHomePage> {
       bottomNavigationBar: BottomAppBar(
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          children: const [
-            Icon(Icons.home),
-            Text('Home'),
-          ],
+          children: const [Icon(Icons.home), Text('Home')],
         ),
       ),
     );
